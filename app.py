@@ -6,6 +6,7 @@ and opens the browser to show the DeviceCheck page.
 
 import os
 import subprocess
+import sys
 import threading
 import webbrowser
 
@@ -20,7 +21,15 @@ HOST = "127.0.0.1"
 PORT = 5000
 URL = f"http://{HOST}:{PORT}/"
 
-app = Flask(__name__)
+# Where templates/ and static/ are. Normally next to app.py; inside the .exe,
+# PyInstaller unpacks them to a temporary folder whose path is in sys._MEIPASS.
+RESOURCE_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(RESOURCE_DIR, "templates"),
+    static_folder=os.path.join(RESOURCE_DIR, "static"),
+)
 app.json.sort_keys = False  # keep report sections in our order, not A-Z
 
 
