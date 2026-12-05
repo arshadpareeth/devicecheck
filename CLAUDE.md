@@ -107,6 +107,7 @@ Result rules (in config.py): battery ≥80% Pass, 60–79% Warning, <60% Fail; s
 - GitHub: https://github.com/arshadpareeth/devicecheck (personal account; never use the old "arshad-centrric" account).
 
 ## Next: Step 7 on Windows (same laptop, dual boot)
+**Follow `WINDOWS_SETUP.md` (temporary checklist; delete it when Step 7 is done).**
 `collectors/windows.py` has NEVER run on real Windows. It was only checked by feeding it sample PowerShell output.
 Things most likely to need fixing:
 - `Get-PhysicalDisk`: MediaType / BusType / HealthStatus may come back as numbers or as words (`lookup()` handles both; check).
