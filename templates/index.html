@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>DeviceCheck</title>
+    <link rel="icon" href="data:,">  <!-- no icon: stops the browser asking for favicon.ico -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -15,6 +16,8 @@
     <nav id="steps">
         <button data-step="scan" class="active">1. Hardware scan</button>
         <button data-step="keyboard">2. Keyboard test</button>
+        <button data-step="touchpad">3. Touchpad test</button>
+        <button data-step="speaker">4. Speaker test</button>
     </nav>
 
     <main>
@@ -46,10 +49,59 @@
             </div>
             <div id="keyboard-summary"></div>
         </section>
+
+        <!-- Step 3: touchpad test -->
+        <section id="step-touchpad" class="step hidden">
+            <p class="help">
+                Unplug any external mouse first. Using only the touchpad, move the cursor over
+                <b>every part of the grid</b> until it is green (aim for 90% or more).
+                Inside the grid, also press the <b>left</b> and <b>right</b> buttons, and
+                <b>scroll up and down</b> with two fingers.
+            </p>
+            <div class="toolbar">
+                <b id="touchpad-coverage"></b>
+                <button id="touchpad-reset">Reset test</button>
+            </div>
+            <div id="touchpad-area">
+                <div id="touchpad-grid"></div>
+                <ul id="touchpad-checks"></ul>
+            </div>
+        </section>
+
+        <!-- Step 4: speaker test -->
+        <section id="step-speaker" class="step hidden">
+            <p class="help">
+                Unplug headphones and turn the volume up. Play each side and listen:
+                the sound should come <b>only</b> from that side, clearly, with no
+                crackling or buzzing. Then mark it Pass or Fail.
+            </p>
+            <div class="speaker-cards">
+                <div class="card">
+                    <h2>Left speaker</h2>
+                    <button class="play-button" data-side="left">▶ Play left</button>
+                    <div class="mark-row">
+                        <button class="mark-button" data-side="left" data-result="Pass" disabled>Pass</button>
+                        <button class="mark-button" data-side="left" data-result="Fail" disabled>Fail</button>
+                        <span id="speaker-left-result" class="grey">Not tested</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Right speaker</h2>
+                    <button class="play-button" data-side="right">▶ Play right</button>
+                    <div class="mark-row">
+                        <button class="mark-button" data-side="right" data-result="Pass" disabled>Pass</button>
+                        <button class="mark-button" data-side="right" data-result="Fail" disabled>Fail</button>
+                        <span id="speaker-right-result" class="grey">Not tested</span>
+                    </div>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- keyboard.js first, because app.js uses it -->
+    <!-- The test scripts first, because app.js uses them -->
     <script src="{{ url_for('static', filename='js/keyboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/touchpad.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/speaker.js') }}"></script>
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

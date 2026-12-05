@@ -175,4 +175,6 @@ document.querySelectorAll("#steps button").forEach(button =>
 document.getElementById("scan-button").addEventListener("click", runScan);
 
 setupKeyboardTest();
+setupTouchpadTest();
+setupSpeakerTest();
 runScan();  // scan automatically when the page opens

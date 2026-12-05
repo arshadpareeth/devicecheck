@@ -32,6 +32,8 @@ button:hover { background: #e5e7eb; }
 .hidden { display: none !important; }
 .help { max-width: 900px; line-height: 1.5; }
 .green { color: #15803d; }
+.grey { color: #9ca3af; }
+.red { color: #b91c1c; }
 
 .toolbar {
     display: flex;
@@ -146,3 +148,49 @@ td table { margin: 4px 0; }   /* tables inside tables (e.g. RAM slots) */
     border-radius: 8px;
     line-height: 1.6;
 }
+
+/* ---------- Touchpad test ---------- */
+#touchpad-area {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+}
+#touchpad-grid {
+    flex: 1;
+    max-width: 1000px;
+    display: grid;          /* columns are set in touchpad.js */
+    gap: 2px;
+    background: #d1d5db;
+    border: 2px solid #9ca3af;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: crosshair;
+}
+#touchpad-grid .cell { height: 48px; background: white; }
+#touchpad-grid .cell.touched { background: #22c55e; }
+
+#touchpad-checks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 18px;
+    line-height: 2;
+    font-weight: 600;
+}
+
+/* ---------- Speaker test ---------- */
+.speaker-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(260px, 360px));
+    gap: 16px;
+}
+.play-button { font-size: 16px; padding: 10px 18px; }
+.mark-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+.mark-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.mark-button.chosen[data-result="Pass"] { background: #22c55e; border-color: #15803d; color: white; }
+.mark-button.chosen[data-result="Fail"] { background: #ef4444; border-color: #b91c1c; color: white; }
