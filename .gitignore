@@ -1,0 +1,17 @@
+# Python virtual environment (each machine creates its own)
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Generated reports (sample reports go in samples/ instead)
+reports/
+
+# PyInstaller build output
+build/
+dist/
+*.spec
+
+# Personal Claude Code settings
+.claude/settings.local.json
