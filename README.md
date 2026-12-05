@@ -18,7 +18,7 @@ browser shows the screens and runs the interactive tests. The server listens on
 | Motherboard & BIOS | Board maker, product, version, serial; BIOS vendor, version, date |
 | CPU | Model, cores/threads, speed, temperature (Linux) |
 | RAM | Total installed and usable; each slot: size, type, speed, maker, part number, serial; empty slots |
-| Storage | Model, serial, size, type (NVMe / SSD / HDD), SMART health, power-on hours, wear, bad sectors |
+| Storage | Model, serial, size, type (NVMe / SSD / HDD), health; power-on hours, wear and bad sectors on Linux (see Windows differences) |
 | Battery | Design vs full-charge capacity, **health %**, cycle count, charge %, charging status |
 | Graphics & display | GPUs, screen resolution |
 | Network | Wi-Fi / Ethernet adapters, MAC addresses, link status |
@@ -60,9 +60,10 @@ Under sudo, the browser is still opened as the normal user, because browsers ref
 Open PowerShell with **Run as administrator**, then:
 
 ```powershell
+winget install -e --id Python.Python.3.12 --scope machine   # only if Python 3.12 isn't installed
 git clone https://github.com/arshadpareeth/devicecheck.git
 cd devicecheck
-python -m venv venv
+py -3.12 -m venv venv
 venv\Scripts\pip install -r requirements.txt
 venv\Scripts\python app.py
 ```
@@ -75,7 +76,8 @@ Build it once:
 venv\Scripts\python build.py
 ```
 
-This creates `dist\DeviceCheck.exe`, a single file. When started, it asks for administrator rights.
+This creates `dist\DeviceCheck.exe`, a single file. When started, it asks for administrator rights,
+opens a console window (the server's log), and a few seconds later the browser.
 Reports are saved in a `reports` folder next to the `.exe`.
 
 The browser opens at `http://127.0.0.1:5000/`. To stop DeviceCheck, close its console window or press Ctrl+C.
@@ -118,8 +120,8 @@ keyboard / touchpad / speaker tests
 | System, board, BIOS | `/sys/class/dmi/id/*` (serials need root) | `Win32_ComputerSystem`, `Win32_BaseBoard`, `Win32_BIOS` |
 | CPU | `/proc/cpuinfo`, `cpufreq`, `psutil` temperatures | `Win32_Processor` (base speed), `psutil` |
 | RAM slots | `dmidecode -t 17` (needs root) | `Win32_PhysicalMemory`, `Win32_PhysicalMemoryArray` |
-| Storage | `lsblk`, `smartctl -j` (needs root) | `Get-PhysicalDisk`, `Get-StorageReliabilityCounter` (needs admin) |
-| Battery | `/sys/class/power_supply/BAT*` | `Win32_Battery`, `root\wmi` BatteryStaticData / FullChargedCapacity / CycleCount |
+| Storage | `lsblk`, `smartctl -j` (needs root) | `Get-PhysicalDisk` (NVMe serial from `AdapterSerialNumber`), `Get-StorageReliabilityCounter` for power-on hours (needs admin) |
+| Battery | `/sys/class/power_supply/BAT*` | `Win32_Battery`, and Windows' own `powercfg /batteryreport /xml` for capacities, cycles, maker and chemistry |
 | Graphics | `lspci`, `/sys/class/drm/*/modes` (native resolution) | `Win32_VideoController` (current resolution) |
 | Network | `/sys/class/net/*`, `lspci` | `Win32_NetworkAdapter` (physical adapters) |
 
@@ -173,13 +175,17 @@ across pages and the colours are kept. Sample reports are in [`samples/`](sample
 | Where | Result |
 |---|---|
 | **Linux**: ASUS VivoBook X571GT (i5-8300H, 8 GB DDR4, Intel 512 GB NVMe, GTX 1650), Ubuntu 24.04.3 LTS, kernel 7.0.0, Python 3.12.3, Chrome 142 / Brave | All sections read real values, with and without sudo. The keyboard, touchpad, speaker and report flow was run end to end, the report was printed to PDF (3 A4 pages), and every grading rule was checked at its limit values. A single-file Linux build (PyInstaller) was also built and run from another folder. |
-| **Windows**: same laptop (dual boot) | **Not tested yet.** `collectors/windows.py` was written on Linux and checked only by feeding it example PowerShell output. This row will be updated after the real Windows test and the `.exe` build. |
+| **Windows**: same laptop (dual boot), Windows 11 Pro (build 26200), Python 3.12.10 | All sections read real values as Administrator and without admin (then only disk power-on hours say "run as Administrator"). The values match the Linux run on the same laptop: system, board and disk serials, BIOS, RAM modules, MAC addresses, and battery health 81.2% on both. Four problems were found and fixed in this test: BIOS date format, NVMe disk serial, an unreliable disk wear value, and battery capacities (the usual WMI class failed). The keyboard, touchpad, speaker and report flow was run end to end, from source and from the single-file `DeviceCheck.exe` started from another folder (Desktop): it ran with admin rights, created `reports\` next to the `.exe`, and the report printed cleanly to PDF. |
 | macOS, virtual machines, other laptop models | Not tested. |
 
 ## Known limits
 
 - **Fn key:** it is handled by the keyboard's own controller and never reaches the operating system. Test it with Fn combos (volume, brightness); these appear under "Other keys".
 - **Keys Windows keeps:** Windows reserves some keys from the browser (Win key, Alt+Tab, Ctrl+Alt+Del, sometimes PrintScreen).
+  Tested: the Win key opens the Start menu; it still counts as pressed, but may stay blue ("held") because Windows keeps the key release.
+  PrintScreen turns green and Windows also takes a screenshot.
+- **Win key on Linux:** in the Ubuntu run the Win (Super) key never registered, while the same key worked on Windows.
+  Linux desktops (GNOME) may grab the Win/Super key, so check it by hand there.
 - **Software can't see chip faults:** it finds symptoms, not chip-level motherboard faults. L1–L3 technicians are still needed.
 - **Admin rights:** some details need admin (Windows) or sudo (Linux). Without them, those values show "Not available".
 - **Speakers:** the result is the technician's judgement. Software can play the sound but can't hear distortion.
@@ -189,6 +195,11 @@ across pages and the colours are kept. Sample reports are in [`samples/`](sample
   - CPU speed is the base speed, not turbo.
   - Screen resolution is the current setting, not necessarily the native one.
   - Wi-Fi vs Ethernet is worked out from the adapter name.
+  - SSD wear isn't shown: on the test laptop Windows said 0% while the SSD itself reported 15% (smartctl on Linux), so the Windows value isn't trusted. Power-on hours were also empty for this NVMe disk. For full disk health, use the Linux version.
+  - Windows doesn't name empty RAM slots, so they appear as "Slot 3", "Slot 4".
+  - Battery capacities are in mWh (Linux shows mAh). The health % is the same.
+  - The `.exe` isn't code-signed. It was built on the test laptop, where no SmartScreen warning appeared; on other PCs, SmartScreen or antivirus may warn about it.
+- **Empty RAM slots** come from the BIOS's own table, which may list more slots than the laptop physically has. Check before promising a RAM upgrade.
 - **Battery cycle count:** many batteries report a cycle count of 0 because they don't count cycles. The report says so instead of treating it as a new battery.
 - **Virtual machines** show virtual hardware.
 - **MacBooks:** Apple Silicon Macs can't boot a generic Linux USB, and Intel Macs may lose the built-in keyboard and touchpad under Linux. They need a separate macOS script (see roadmap).

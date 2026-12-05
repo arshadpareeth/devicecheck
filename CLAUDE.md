@@ -18,7 +18,7 @@
 - **UI: plain HTML, CSS and vanilla JavaScript** (no frontend frameworks). Same UI on every OS.
 - **OS-specific hardware collectors**, chosen with `platform.system()`:
   - Linux: `/sys/class/dmi/id/*` (readable without root; serials need root), `dmidecode` (RAM slots, serials; needs sudo), `lscpu`, `lsblk`, `smartctl` (if installed), `/sys/class/power_supply/BAT*`, `lspci`, `ip link`.
-  - Windows: PowerShell `Get-CimInstance` (Win32_BaseBoard, Win32_BIOS, Win32_ComputerSystem, Win32_Processor, Win32_PhysicalMemory, Win32_VideoController, Win32_NetworkAdapter), `Get-PhysicalDisk` (HealthStatus, MediaType), battery from `root\wmi` (BatteryStaticData, BatteryFullChargedCapacity, BatteryCycleCount). Parse output as JSON (`ConvertTo-Json`).
+  - Windows: PowerShell `Get-CimInstance` (Win32_BaseBoard, Win32_BIOS, Win32_ComputerSystem, Win32_Processor, Win32_PhysicalMemory, Win32_VideoController, Win32_NetworkAdapter), `Get-PhysicalDisk` (HealthStatus, MediaType), battery from `powercfg /batteryreport /xml` (`root\wmi` BatteryStaticData failed on the test laptop). Parse output as JSON (`ConvertTo-Json`).
   - `psutil` for shared bits (CPU cores, total RAM, battery percent, temperatures where available).
 - Every collector function returns plain dicts; wrap each in try/except so one failure never stops the scan.
 - Reports saved to `reports/` as **JSON + HTML**, named `<serial>_<YYYYMMDD-HHMM>`. HTML report must print cleanly to PDF.
@@ -97,27 +97,17 @@ Result rules (in config.py): battery ≥80% Pass, 60–79% Warning, <60% Fail; s
 - Keep code short, readable and commented in plain English. No clever tricks or unnecessary abstraction.
 - Run and test on the machine after each step and fix errors before moving on.
 
-## Current status (updated 5 Dec 2026, on Linux)
-- Steps 1–6 are done and tested on Linux (Ubuntu 24.04, ASUS VivoBook X571GT). Step 7 prep is done on Linux:
-  `app.py` uses `RESOURCE_DIR` (`sys._MEIPASS` inside the .exe) for templates/static; `build.py` runs PyInstaller
-  (one file, adds templates/ and static/, `--uac-admin` on Windows). A Linux build was built and tested.
-- README.md is written (Step 8). Its "What was tested" Windows row says "Not tested yet" and must be updated.
+## Current status (updated 5 Dec 2026, on Windows)
+- Steps 1–8 are done. Only Step 9 (final review so Arshad can explain each file) is left.
+- Linux: tested on Ubuntu 24.04 (ASUS VivoBook X571GT). Runs need sudo; the app re-opens the browser as SUDO_USER.
+- Windows: tested on the same laptop, Windows 11 Pro (build 26200), Python 3.12.10, from source and as `DeviceCheck.exe`
+  (run from the Desktop). Fixes made in `collectors/windows.py` during the test:
+  - BIOS date formatted with InvariantCulture (the en-IN region turned `/` into `-`).
+  - NVMe serial read from `AdapterSerialNumber` (`SerialNumber` is an internal EUI-64 ID).
+  - Disk wear not shown: Windows said 0% while smartctl on Linux said 15%.
+  - Battery read from `powercfg /batteryreport /xml`, because `root\wmi BatteryStaticData` fails with "Generic failure".
+- Sample reports from both OSes are in `samples/` (`linux_*`, `windows_*`).
 - Files added beyond the planned structure: `report.py` (grading + saving), `build.py` (PyInstaller build).
-- Linux runs need sudo; the app re-opens the browser as SUDO_USER. Reports go to `reports/` (gitignored).
+- Reports go to `reports/` next to app.py or the .exe (gitignored).
+- Dual boot: the Windows clock was 5½ hours wrong. Check the clock before making reports.
 - GitHub: https://github.com/arshadpareeth/devicecheck (personal account; never use the old "arshad-centrric" account).
-
-## Next: Step 7 on Windows (same laptop, dual boot)
-**Follow `WINDOWS_SETUP.md` (temporary checklist; delete it when Step 7 is done).**
-`collectors/windows.py` has NEVER run on real Windows. It was only checked by feeding it sample PowerShell output.
-Things most likely to need fixing:
-- `Get-PhysicalDisk`: MediaType / BusType / HealthStatus may come back as numbers or as words (`lookup()` handles both; check).
-- `root\wmi` battery classes may need admin, or may not exist on this laptop. The result must then say "Not available", not crash.
-- `$bios.ReleaseDate.ToString(...)`, network type guessing (Wi-Fi vs Ethernet by name), RAM empty-slot count.
-- PowerShell is started with `subprocess` + `CREATE_NO_WINDOW`; check that no console windows flash.
-Steps on Windows:
-1. Run as Administrator: `venv\Scripts\python app.py`, open `/api/scan`. Fix any section that shows `"error"` or wrong values.
-   Compare with the Linux values in samples/ (same laptop) as a cross-check.
-2. Run all 4 steps in the browser; check the Win key / PrintScreen behaviour in the keyboard test.
-3. Build: `venv\Scripts\python build.py` → `dist\DeviceCheck.exe`. Test it from another folder (reports must appear next to the .exe).
-4. Save a real Windows sample report (both .html and .json) to `samples/`, created by Arshad doing the real tests.
-5. Update the README "What was tested" Windows row and any Windows limits found. Commit and push.

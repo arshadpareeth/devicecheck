@@ -21,7 +21,7 @@ options = [
 ]
 
 if platform.system() == "Windows":
-    # Ask for "Run as administrator" when started, so disk and battery details can be read.
+    # Ask for "Run as administrator" when started, so all disk details can be read.
     options.append("--uac-admin")
 
 PyInstaller.__main__.run(options)

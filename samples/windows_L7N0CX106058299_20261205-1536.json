@@ -1,0 +1,191 @@
+{
+  "summary": {
+    "manufacturer": "ASUSTeK COMPUTER INC.",
+    "model": "VivoBook_ASUSLaptop X571GT_F571GT",
+    "serial": "L7N0CX106058299",
+    "test_date": "2026-12-05 15:36",
+    "operating_system": "Windows 11",
+    "technician": "Muhammed Arshad P P",
+    "overall_result": "PASS"
+  },
+  "results": {
+    "CPU": {
+      "result": "Pass",
+      "reason": "Detected (temperature not available)"
+    },
+    "Storage": {
+      "result": "Pass",
+      "reason": "INTEL SSDPEKNW512G8: health OK"
+    },
+    "Battery": {
+      "result": "Pass",
+      "reason": "Health 81.2%"
+    },
+    "Keyboard": {
+      "result": "Pass",
+      "reason": "All 79 keys work"
+    },
+    "Touchpad": {
+      "result": "Pass",
+      "reason": "Coverage 100%, clicks and scroll work"
+    },
+    "Speakers": {
+      "result": "Pass",
+      "reason": "Left: Pass, Right: Pass"
+    }
+  },
+  "hardware": {
+    "motherboard": {
+      "board_manufacturer": "ASUSTeK COMPUTER INC.",
+      "board_product": "X571GT",
+      "board_version": "1.0",
+      "board_serial": "L729NBCX0072X4MB",
+      "bios_vendor": "American Megatrends Inc.",
+      "bios_version": "X571GT.308",
+      "bios_date": "12/17/2020"
+    },
+    "cpu": {
+      "model": "Intel(R) Core(TM) i5-8300H CPU @ 2.30GHz",
+      "cores": 4,
+      "threads": 8,
+      "max_speed": "2.30 GHz (base speed)",
+      "temperature_c": "Not available (Windows does not expose CPU temperature without extra drivers)"
+    },
+    "memory": {
+      "total_usable": "7.9 GB",
+      "total_installed": "8 GB",
+      "slots": [
+        {
+          "slot": "ChannelA-DIMM0",
+          "size": "4 GB",
+          "type": "DDR4",
+          "speed": "2667 MT/s",
+          "manufacturer": "Not available (not reported by the hardware)",
+          "part_number": "Not available (not reported by the hardware)",
+          "serial": "Not available (not reported by the hardware)"
+        },
+        {
+          "slot": "ChannelB-DIMM0",
+          "size": "4 GB",
+          "type": "DDR4",
+          "speed": "2667 MT/s",
+          "manufacturer": "SK Hynix",
+          "part_number": "HMA851S6JJR6N-VK",
+          "serial": "218128B5"
+        },
+        {
+          "slot": "Slot 3",
+          "size": "Empty"
+        },
+        {
+          "slot": "Slot 4",
+          "size": "Empty"
+        }
+      ]
+    },
+    "storage": [
+      {
+        "device": "Disk 0",
+        "model": "INTEL SSDPEKNW512G8",
+        "serial": "BTNH01331HXJ512A",
+        "size": "476.9 GB",
+        "type": "NVMe SSD",
+        "health": "OK",
+        "power_on_hours": "Not available (not reported by this machine)",
+        "wear_percent_used": "Not available (Windows does not report it reliably)"
+      }
+    ],
+    "battery": {
+      "present": true,
+      "manufacturer": "ASUS",
+      "model": "A32-K55",
+      "technology": "Li-ion",
+      "design_capacity": "42002 mWh",
+      "full_charge_capacity": "34099 mWh",
+      "health_percent": 81.2,
+      "cycle_count": "0 (many batteries report 0 when they don't count cycles)",
+      "status": "Plugged in",
+      "charge_percent": 64,
+      "plugged_in": true
+    },
+    "graphics": {
+      "gpus": [
+        "NVIDIA GeForce GTX 1650",
+        "Intel(R) UHD Graphics 630"
+      ],
+      "displays": [
+        {
+          "connector": "via Intel(R) UHD Graphics 630",
+          "resolution": "1920x1080 (current setting)"
+        }
+      ]
+    },
+    "network": [
+      {
+        "interface": "Bluetooth Network Connection",
+        "name": "Bluetooth Device (Personal Area Network)",
+        "type": "Bluetooth",
+        "mac": "a8:7e:ea:ad:9b:2e",
+        "status": "down"
+      },
+      {
+        "interface": "WiFi",
+        "name": "Intel(R) Wireless-AC 9560 160MHz",
+        "type": "Wi-Fi",
+        "mac": "a8:7e:ea:ad:9b:2a",
+        "status": "up"
+      },
+      {
+        "interface": "Ethernet",
+        "name": "Realtek PCIe GbE Family Controller",
+        "type": "Ethernet",
+        "mac": "24:4b:fe:88:26:e1",
+        "status": "down"
+      }
+    ]
+  },
+  "tests": {
+    "keyboard": {
+      "tested": true,
+      "total_keys": 79,
+      "pressed": 79,
+      "missed": [],
+      "not_on_this_laptop": [
+        "Home",
+        "End",
+        "PgUp",
+        "PgDn",
+        "Menu"
+      ],
+      "other_keys": [],
+      "has_numpad": false
+    },
+    "touchpad": {
+      "tested": true,
+      "coverage_percent": 100,
+      "left_click": true,
+      "right_click": true,
+      "scroll_up": true,
+      "scroll_down": true
+    },
+    "speaker": {
+      "left": "Pass",
+      "right": "Pass"
+    }
+  },
+  "notes": "Hi this is a real test post the development",
+  "known_limits": [
+    "Software finds symptoms, not chip-level motherboard faults. A technician is still needed for repairs.",
+    "The Fn key is handled inside the laptop and never reaches software. It is tested through Fn combos, which appear under 'Other keys'.",
+    "Windows reserves some keys (Win key, Alt+Tab, Ctrl+Alt+Del, sometimes PrintScreen) from the browser.",
+    "Speaker results are the technician's judgement after listening.",
+    "Touchpad coverage shows the cursor reached every area. Tap-to-click and button clicks look the same to software.",
+    "In a virtual machine, virtual hardware is shown instead of the real laptop's."
+  ],
+  "scan_info": {
+    "scan_time": "2026-12-05 15:34:15",
+    "os": "Windows 11",
+    "os_details": "Windows-11-10.0.26200-SP0",
+    "running_as_admin": true
+  }
+}

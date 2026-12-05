@@ -3,7 +3,7 @@
 Each section runs a short PowerShell script. The script reads Windows' hardware
 database (CIM/WMI), builds an object with our own key names, and prints it as
 JSON. Python then reads the JSON and cleans the values.
-Disk wear/hours and battery capacities need "Run as administrator".
+Disk power-on hours need "Run as administrator".
 """
 
 import json
@@ -62,14 +62,17 @@ def get_system():
 
 
 def get_motherboard():
+    # InvariantCulture keeps the date as 12/17/2020. Without it, Windows uses the
+    # PC's region setting, and e.g. English (India) turns it into 12-17-2020.
     data = run_powershell("""
         $board = Get-CimInstance Win32_BaseBoard
         $bios = Get-CimInstance Win32_BIOS
+        $invariant = [Globalization.CultureInfo]::InvariantCulture
         [pscustomobject]@{
             board_manufacturer = $board.Manufacturer; board_product = $board.Product
             board_version = $board.Version; board_serial = $board.SerialNumber
             bios_vendor = $bios.Manufacturer; bios_version = $bios.SMBIOSBIOSVersion
-            bios_date = if ($bios.ReleaseDate) { $bios.ReleaseDate.ToString('MM/dd/yyyy') }
+            bios_date = if ($bios.ReleaseDate) { $bios.ReleaseDate.ToString('MM/dd/yyyy', $invariant) }
         }
     """)[0]
     return {key: clean(value) for key, value in data.items()}
@@ -152,15 +155,18 @@ def lookup(table, value):
 
 
 def get_storage():
-    # Get-StorageReliabilityCounter (hours, wear) only works as Administrator.
+    # Get-StorageReliabilityCounter (power-on hours) only works as Administrator.
+    # We don't use its "Wear" value: on the test laptop it said 0% while the SSD
+    # itself (read with smartctl on Linux) said 15% used. A wrong 0% would hide a worn disk.
     disks = run_powershell("""
         Get-PhysicalDisk | ForEach-Object {
             $counter = $_ | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
             [pscustomobject]@{
                 number = $_.DeviceId; model = $_.FriendlyName; serial = $_.SerialNumber
+                adapter_serial = $_.AdapterSerialNumber
                 bytes = $_.Size; media = $_.MediaType; bus = $_.BusType
                 health = $_.HealthStatus
-                hours = $counter.PowerOnHours; wear = $counter.Wear
+                hours = $counter.PowerOnHours
             }
         }
     """)
@@ -182,54 +188,73 @@ def get_storage():
         if health == "Healthy":  # in case Windows gave the word instead of the number
             health = "OK"
 
+        # For NVMe disks, Windows puts an internal ID (like 0000_0000_0100_...) in
+        # SerialNumber. The serial printed on the disk's label is in AdapterSerialNumber,
+        # written like "BTNH01331HXJ512A    _0001", so we cut off the "_0001" part.
+        serial = disk["serial"]
+        if bus == "NVMe" and disk["adapter_serial"]:
+            serial = disk["adapter_serial"].rsplit("_", 1)[0]
+
         result.append({
             "device": f"Disk {disk['number']}",
             "model": clean(disk["model"]),
-            "serial": clean(disk["serial"]),
+            "serial": clean(serial),
             "size": bytes_to_gb(disk["bytes"]),
             "type": kind,
             "health": health,
             "power_on_hours": number_or(disk["hours"], reason),
-            "wear_percent_used": number_or(disk["wear"], reason),
+            "wear_percent_used": not_available("Windows does not report it reliably"),
         })
     return result
 
 
 # ---------- 5. Battery ----------
 
-CHEMISTRY = {3: "Lead Acid", 4: "NiCd", 5: "NiMH", 6: "Li-ion", 7: "Zinc air", 8: "Li-polymer"}
+# The battery report gives the chemistry as a short code; this turns it into a word.
+CHEMISTRY = {"LION": "Li-ion", "LIP": "Li-polymer", "LIPO": "Li-polymer",
+             "NIMH": "NiMH", "NICD": "NiCd", "PBAC": "Lead Acid"}
+
+
+def to_number(text):
+    """'42002' → 42002. Blank or missing → None."""
+    text = str(text or "").strip()
+    return int(text) if text.isdigit() else None
 
 
 def get_battery():
-    # Capacities come from the "root\wmi" namespace (values in mWh).
+    # The usual WMI class for capacities (root\wmi BatteryStaticData) fails with
+    # "Generic failure" on many laptops, including the test laptop. So we ask Windows'
+    # own battery report tool (powercfg) for an XML file and read it. Values are in mWh.
     found = run_powershell(r"""
         $battery = Get-CimInstance Win32_Battery | Select-Object -First 1
         if ($battery) {
-            $static = Get-CimInstance -Namespace root\wmi -ClassName BatteryStaticData -ErrorAction SilentlyContinue | Select-Object -First 1
-            $full = Get-CimInstance -Namespace root\wmi -ClassName BatteryFullChargedCapacity -ErrorAction SilentlyContinue | Select-Object -First 1
-            $cycles = Get-CimInstance -Namespace root\wmi -ClassName BatteryCycleCount -ErrorAction SilentlyContinue | Select-Object -First 1
+            $file = Join-Path $env:TEMP 'devicecheck_battery.xml'
+            powercfg /batteryreport /xml /output $file | Out-Null
+            $report = ([xml](Get-Content $file)).BatteryReport.Batteries.Battery | Select-Object -First 1
+            Remove-Item $file -ErrorAction SilentlyContinue
             [pscustomobject]@{
-                name = $battery.Name; chemistry = $battery.Chemistry
-                manufacturer = $static.ManufactureName
-                design = $static.DesignedCapacity; full = $full.FullChargedCapacity
-                cycles = $cycles.CycleCount
+                name = $battery.Name; manufacturer = $report.Manufacturer
+                chemistry = $report.Chemistry; design = $report.DesignCapacity
+                full = $report.FullChargeCapacity; cycles = $report.CycleCount
             }
         }
     """)
     if not found:
         return {"present": False, "note": "No battery found"}
     data = found[0]
-    design, full, cycles = data["design"], data["full"], data["cycles"]
-    reason = NEEDS_ADMIN if not is_admin() else NOT_SUPPORTED
+    design, full, cycles = to_number(data["design"]), to_number(data["full"]), to_number(data["cycles"])
+    reason = "not in Windows' battery report"  # the report works without admin rights
 
     if cycles == 0:
         cycles = "0 (many batteries report 0 when they don't count cycles)"
+    chemistry = str(data["chemistry"] or "").strip()
 
     result = {
         "present": True,
         "manufacturer": clean(data["manufacturer"]),
         "model": clean(data["name"]),
-        "technology": CHEMISTRY.get(data["chemistry"], not_available("unknown chemistry code")),
+        # Unknown codes are shown as Windows gave them.
+        "technology": CHEMISTRY.get(chemistry.upper(), clean(chemistry)),
         "design_capacity": f"{design} mWh" if design else not_available(reason),
         "full_charge_capacity": f"{full} mWh" if full else not_available(reason),
         "health_percent": round(full / design * 100, 1) if full and design else not_available(reason),
