@@ -3,9 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <title>DeviceCheck</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <h1>DeviceCheck</h1>
-    <p>Laptop diagnostic tool. The server is running.</p>
+    <header>
+        <h1>DeviceCheck</h1>
+        <span class="subtitle">Laptop diagnostic tool</span>
+    </header>
+
+    <!-- Step buttons. app.js shows the matching <section> when one is clicked. -->
+    <nav id="steps">
+        <button data-step="scan" class="active">1. Hardware scan</button>
+        <button data-step="keyboard">2. Keyboard test</button>
+    </nav>
+
+    <main>
+        <!-- Step 1: hardware scan results -->
+        <section id="step-scan" class="step">
+            <div class="toolbar">
+                <button id="scan-button">Scan again</button>
+                <span id="scan-status"></span>
+            </div>
+            <div id="scan-info"></div>
+            <div id="scan-results" class="cards"></div>
+        </section>
+
+        <!-- Step 2: keyboard test -->
+        <section id="step-keyboard" class="step hidden">
+            <p class="help">
+                Press every key once. Keys turn <b class="green">green</b> when they work.
+                <b>Click</b> a key with the mouse to mark it as <i>not on this laptop</i>.
+                The <b>Fn</b> key never reaches the computer: test it with Fn combos
+                (volume, brightness) and they will appear under "Other keys".
+            </p>
+            <div class="toolbar">
+                <label><input type="checkbox" id="numpad-toggle"> This laptop has a number pad</label>
+                <button id="keyboard-reset">Reset test</button>
+            </div>
+            <div id="keyboard-area">
+                <div id="keyboard-main"></div>
+                <div id="keyboard-numpad" class="hidden"></div>
+            </div>
+            <div id="keyboard-summary"></div>
+        </section>
+    </main>
+
+    <!-- keyboard.js first, because app.js uses it -->
+    <script src="{{ url_for('static', filename='js/keyboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
