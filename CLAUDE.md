@@ -96,3 +96,27 @@ Result rules (in config.py): battery ≥80% Pass, 60–79% Warning, <60% Fail; s
 - After each step: stop, list the files changed, explain the new code in simple words, give the command to run it, and wait for his go-ahead.
 - Keep code short, readable and commented in plain English. No clever tricks or unnecessary abstraction.
 - Run and test on the machine after each step and fix errors before moving on.
+
+## Current status (updated 5 Dec 2026, on Linux)
+- Steps 1–6 are done and tested on Linux (Ubuntu 24.04, ASUS VivoBook X571GT). Step 7 prep is done on Linux:
+  `app.py` uses `RESOURCE_DIR` (`sys._MEIPASS` inside the .exe) for templates/static; `build.py` runs PyInstaller
+  (one file, adds templates/ and static/, `--uac-admin` on Windows). A Linux build was built and tested.
+- README.md is written (Step 8). Its "What was tested" Windows row says "Not tested yet" and must be updated.
+- Files added beyond the planned structure: `report.py` (grading + saving), `build.py` (PyInstaller build).
+- Linux runs need sudo; the app re-opens the browser as SUDO_USER. Reports go to `reports/` (gitignored).
+- GitHub: https://github.com/arshadpareeth/devicecheck (personal account; never use the old "arshad-centrric" account).
+
+## Next: Step 7 on Windows (same laptop, dual boot)
+`collectors/windows.py` has NEVER run on real Windows. It was only checked by feeding it sample PowerShell output.
+Things most likely to need fixing:
+- `Get-PhysicalDisk`: MediaType / BusType / HealthStatus may come back as numbers or as words (`lookup()` handles both; check).
+- `root\wmi` battery classes may need admin, or may not exist on this laptop. The result must then say "Not available", not crash.
+- `$bios.ReleaseDate.ToString(...)`, network type guessing (Wi-Fi vs Ethernet by name), RAM empty-slot count.
+- PowerShell is started with `subprocess` + `CREATE_NO_WINDOW`; check that no console windows flash.
+Steps on Windows:
+1. Run as Administrator: `venv\Scripts\python app.py`, open `/api/scan`. Fix any section that shows `"error"` or wrong values.
+   Compare with the Linux values in samples/ (same laptop) as a cross-check.
+2. Run all 4 steps in the browser; check the Win key / PrintScreen behaviour in the keyboard test.
+3. Build: `venv\Scripts\python build.py` → `dist\DeviceCheck.exe`. Test it from another folder (reports must appear next to the .exe).
+4. Save a real Windows sample report (both .html and .json) to `samples/`, created by Arshad doing the real tests.
+5. Update the README "What was tested" Windows row and any Windows limits found. Commit and push.
