@@ -18,6 +18,7 @@
         <button data-step="keyboard">2. Keyboard test</button>
         <button data-step="touchpad">3. Touchpad test</button>
         <button data-step="speaker">4. Speaker test</button>
+        <button data-step="report">5. Report</button>
     </nav>
 
     <main>
@@ -94,6 +95,23 @@
                         <span id="speaker-right-result" class="grey">Not tested</span>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <!-- Step 5: create the report -->
+        <section id="step-report" class="step hidden">
+            <p class="help">
+                Enter your name and any notes (for example scratches, dead pixels, missing screws),
+                then create the report. Tests that were not done are marked "Not tested",
+                which makes the overall result WARNING.
+            </p>
+            <div class="report-form">
+                <label for="technician">Technician name</label>
+                <input type="text" id="technician">
+                <label for="notes">Notes</label>
+                <textarea id="notes" rows="5"></textarea>
+                <div><button id="report-button" class="primary">Create report</button></div>
+                <div id="report-status"></div>
             </div>
         </section>
     </main>

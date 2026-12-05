@@ -194,3 +194,37 @@ td table { margin: 4px 0; }   /* tables inside tables (e.g. RAM slots) */
 .mark-button:disabled { opacity: 0.4; cursor: not-allowed; }
 .mark-button.chosen[data-result="Pass"] { background: #22c55e; border-color: #15803d; color: white; }
 .mark-button.chosen[data-result="Fail"] { background: #ef4444; border-color: #b91c1c; color: white; }
+
+/* ---------- Report step ---------- */
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 600px;
+}
+.report-form label { font-weight: 600; }
+.report-form input,
+.report-form textarea {
+    padding: 8px;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    font: inherit;
+}
+button.primary { background: #1e3a5f; color: white; border-color: #1e3a5f; padding: 10px 20px; font-size: 15px; }
+button.primary:hover { background: #2c5282; }
+
+.report-result { font-size: 18px; font-weight: 700; }
+.report-result.pass { color: #15803d; }
+.report-result.warning { color: #b45309; }
+.report-result.fail { color: #b91c1c; }
+.button-link {
+    display: inline-block;
+    margin-right: 10px;
+    padding: 8px 16px;
+    border: 1px solid #1e3a5f;
+    border-radius: 6px;
+    color: #1e3a5f;
+    text-decoration: none;
+    font-weight: 600;
+}
+.button-link:hover { background: #e5e7eb; }

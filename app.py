@@ -9,10 +9,11 @@ import subprocess
 import threading
 import webbrowser
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from collectors import collect_all
 from collectors.common import is_admin
+from report import REPORTS_DIR, SECTION_TITLES, build_report, make_label, save_report, table_columns
 
 # 127.0.0.1 means "this computer only": nobody on the network can reach it.
 HOST = "127.0.0.1"
@@ -33,6 +34,30 @@ def index():
 def scan():
     """Read all hardware details and return them as JSON."""
     return jsonify(collect_all())
+
+
+@app.route("/api/report", methods=["POST"])
+def create_report():
+    """The browser sends the scan + test results. We grade them, save JSON + HTML, return the links."""
+    report = build_report(request.get_json())
+    html = render_template(
+        "report.html", report=report,
+        label=make_label, columns=table_columns, titles=SECTION_TITLES,
+    )
+    name = save_report(report, html)
+    return jsonify({
+        "html_url": f"/reports/{name}.html",
+        "json_url": f"/reports/{name}.json",
+        "folder": REPORTS_DIR,
+        "file_name": name,
+        "overall": report["summary"]["overall_result"],
+    })
+
+
+@app.route("/reports/<path:filename>")
+def report_file(filename):
+    """Serve a saved report. send_from_directory blocks paths outside reports/."""
+    return send_from_directory(REPORTS_DIR, filename)
 
 
 def open_browser():

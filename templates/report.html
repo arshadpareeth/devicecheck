@@ -1,0 +1,149 @@
+{#- The final report. All CSS is inside this file, so the saved .html works on its own
+    (open by double-click, send by email, print to PDF). -#}
+{%- set summary = report.summary -%}
+
+{#- show(value): prints any value. Dicts become label/value tables, lists of dicts become
+    tables with one row each, lists of text are joined with commas. Calls itself for nested data. -#}
+{%- macro show(value) -%}
+    {%- if value is mapping -%}
+        <table class="kv">
+        {%- for key, item in value.items() %}
+            <tr><th>{{ label(key) }}</th><td>{{ show(item) }}</td></tr>
+        {%- endfor %}
+        </table>
+    {%- elif value is sequence and value is not string -%}
+        {%- if value and value[0] is mapping -%}
+            {%- set cols = columns(value) -%}
+            <table class="grid">
+                <tr>{% for col in cols %}<th>{{ label(col) }}</th>{% endfor %}</tr>
+                {%- for item in value %}
+                <tr>{% for col in cols %}<td>{{ show(item.get(col, "")) }}</td>{% endfor %}</tr>
+                {%- endfor %}
+            </table>
+        {%- else -%}
+            {{ value | join(", ") if value else "None" }}
+        {%- endif -%}
+    {%- elif value is sameas true -%}Yes
+    {%- elif value is sameas false -%}No
+    {%- elif value is none -%}
+    {%- elif value is string and value.startswith("Not available") -%}
+        <span class="na">{{ value }}</span>
+    {%- else -%}{{ value }}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- macro badge(status) -%}
+    <span class="badge {{ status | lower | replace(' ', '-') }}">{{ status }}</span>
+{%- endmacro -%}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<title>DeviceCheck report - {{ summary.model }} - {{ summary.serial }}</title>
+<style>
+    body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; margin: 0 auto; max-width: 1000px; padding: 20px; font-size: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #1e3a5f; padding-bottom: 12px; }
+    header h1 { margin: 0; color: #1e3a5f; font-size: 24px; }
+    .device-name { font-size: 16px; color: #4b5563; margin-top: 4px; }
+    .overall { font-size: 26px; font-weight: 700; padding: 10px 26px; border-radius: 8px; color: white; }
+    .overall.pass { background: #16a34a; }
+    .overall.warning { background: #d97706; }
+    .overall.fail { background: #dc2626; }
+    h2 { color: #1e3a5f; font-size: 17px; margin: 22px 0 8px; border-bottom: 1px solid #d1d5db; padding-bottom: 4px; }
+    section { break-inside: avoid; }   /* don't split a section across printed pages */
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid #e5e7eb; }
+    th { color: #6b7280; font-weight: 600; }
+    table.kv > tbody > tr > th, table.kv > tr > th { width: 230px; }
+    table.grid th { white-space: nowrap; background: #f9fafb; }
+    td table { margin: 2px 0; }
+    .na { color: #9ca3af; font-style: italic; }
+    .badge { display: inline-block; min-width: 76px; text-align: center; padding: 2px 8px; border-radius: 4px; font-weight: 700; color: white; }
+    .badge.pass { background: #16a34a; }
+    .badge.warning { background: #d97706; }
+    .badge.fail { background: #dc2626; }
+    .badge.not-tested { background: #9ca3af; }
+    .notes { white-space: pre-wrap; background: #f9fafb; padding: 8px 12px; border-radius: 4px; }
+    .toolbar { text-align: right; margin-bottom: 10px; }
+    .toolbar button { padding: 8px 16px; font-size: 14px; cursor: pointer; }
+    footer { margin-top: 24px; color: #9ca3af; font-size: 12px; }
+
+    /* Printing / Save as PDF */
+    @page { margin: 12mm; }
+    @media print {
+        .no-print { display: none; }
+        body { padding: 0; font-size: 11px; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }  /* keep badge colours */
+    }
+</style>
+</head>
+<body>
+    <div class="toolbar no-print"><button onclick="window.print()">Print / Save as PDF</button></div>
+
+    <header>
+        <div>
+            <h1>DeviceCheck report</h1>
+            <div class="device-name">{{ summary.manufacturer }} {{ summary.model }}</div>
+        </div>
+        <div class="overall {{ summary.overall_result | lower }}">{{ summary.overall_result }}</div>
+    </header>
+
+    <section>
+        <h2>1. Device summary</h2>
+        {{ show(summary) }}
+    </section>
+
+    <section>
+        <h2>Results at a glance</h2>
+        <table class="grid">
+            <tr><th>Part</th><th>Result</th><th>Details</th></tr>
+            {%- for part, r in report.results.items() %}
+            <tr><td><b>{{ part }}</b></td><td>{{ badge(r.result) }}</td><td>{{ r.reason }}</td></tr>
+            {%- endfor %}
+        </table>
+    </section>
+
+    {#- Hardware sections 2 to 8 -#}
+    {%- for key, title in titles.items() if key in report.hardware %}
+    <section>
+        <h2>{{ loop.index + 1 }}. {{ title }}</h2>
+        {{ show(report.hardware[key]) }}
+    </section>
+    {%- endfor %}
+
+    <section>
+        <h2>9. Keyboard test {{ badge(report.results.Keyboard.result) }}</h2>
+        {{ show(report.tests.keyboard) if report.tests.keyboard.tested else "Not tested" }}
+    </section>
+
+    <section>
+        <h2>10. Touchpad test {{ badge(report.results.Touchpad.result) }}</h2>
+        {{ show(report.tests.touchpad) if report.tests.touchpad.tested else "Not tested" }}
+    </section>
+
+    <section>
+        <h2>11. Speaker test {{ badge(report.results.Speakers.result) }}</h2>
+        {{ show(report.tests.speaker) }}
+    </section>
+
+    <section>
+        <h2>12. Notes &amp; known limits</h2>
+        <p><b>Technician notes:</b></p>
+        <div class="notes">{{ report.notes or "None" }}</div>
+        <p><b>Known limits of this test:</b></p>
+        <ul>
+            {%- for limit in report.known_limits %}
+            <li>{{ limit }}</li>
+            {%- endfor %}
+        </ul>
+    </section>
+
+    <footer>
+        Generated by DeviceCheck on {{ summary.test_date }}.
+        Hardware scanned {{ report.scan_info.scan_time }} on {{ report.scan_info.os_details }}
+        (admin: {{ "yes" if report.scan_info.running_as_admin else "no" }}).
+    </footer>
+</body>
+</html>

@@ -168,11 +168,75 @@ function renderTable(items) {
     return table;
 }
 
+// ---------- Report ----------
+
+// Send the scan and all test results to Python, which grades and saves the report.
+async function createReport() {
+    const status = document.getElementById("report-status");
+    const technician = document.getElementById("technician").value.trim();
+    if (!technician) {
+        status.textContent = "Please enter the technician name.";
+        return;
+    }
+    if (!scanData) {
+        status.textContent = "Please wait for the hardware scan to finish.";
+        return;
+    }
+
+    status.textContent = "Creating report...";
+    try {
+        const response = await fetch("/api/report", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                scan: scanData,
+                keyboard: keyboardResults(),
+                touchpad: touchpadResults(),
+                speaker: speakerTestResults(),
+                technician: technician,
+                notes: document.getElementById("notes").value,
+            }),
+        });
+        if (!response.ok) throw new Error("server answered " + response.status);
+        const saved = await response.json();
+        showReportLinks(saved);
+    } catch (error) {
+        status.textContent = "Could not create the report: " + error;
+    }
+}
+
+function showReportLinks(saved) {
+    const status = document.getElementById("report-status");
+    status.textContent = "";
+
+    const result = document.createElement("p");
+    result.textContent = `Report saved. Overall result: ${saved.overall}`;
+    result.className = "report-result " + saved.overall.toLowerCase();
+
+    const open = document.createElement("a");
+    open.href = saved.html_url;
+    open.target = "_blank";  // open in a new tab
+    open.textContent = "Open report";
+    open.className = "button-link";
+
+    const json = document.createElement("a");
+    json.href = saved.json_url;
+    json.target = "_blank";
+    json.textContent = "Open JSON";
+    json.className = "button-link";
+
+    const where = document.createElement("p");
+    where.textContent = `Saved in ${saved.folder} as ${saved.file_name}.html and .json`;
+
+    status.append(result, open, json, where);
+}
+
 // ---------- Start ----------
 
 document.querySelectorAll("#steps button").forEach(button =>
     button.addEventListener("click", () => showStep(button.dataset.step)));
 document.getElementById("scan-button").addEventListener("click", runScan);
+document.getElementById("report-button").addEventListener("click", createReport);
 
 setupKeyboardTest();
 setupTouchpadTest();
