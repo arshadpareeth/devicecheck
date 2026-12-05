@@ -1,0 +1,187 @@
+{
+  "summary": {
+    "manufacturer": "ASUSTeK COMPUTER INC.",
+    "model": "VivoBook_ASUSLaptop X571GT_F571GT",
+    "serial": "L7N0CX106058299",
+    "test_date": "2026-12-05 14:17",
+    "operating_system": "Linux 7.0.0-44-generic",
+    "technician": "Arshad 2",
+    "overall_result": "PASS"
+  },
+  "results": {
+    "CPU": {
+      "result": "Pass",
+      "reason": "Detected, 81°C"
+    },
+    "Storage": {
+      "result": "Pass",
+      "reason": "INTEL SSDPEKNW512G8: health OK"
+    },
+    "Battery": {
+      "result": "Pass",
+      "reason": "Health 81.2%"
+    },
+    "Keyboard": {
+      "result": "Pass",
+      "reason": "All 78 keys work"
+    },
+    "Touchpad": {
+      "result": "Pass",
+      "reason": "Coverage 100%, clicks and scroll work"
+    },
+    "Speakers": {
+      "result": "Pass",
+      "reason": "Left: Pass, Right: Pass"
+    }
+  },
+  "hardware": {
+    "motherboard": {
+      "board_manufacturer": "ASUSTeK COMPUTER INC.",
+      "board_product": "X571GT",
+      "board_version": "1.0",
+      "board_serial": "L729NBCX0072X4MB",
+      "bios_vendor": "American Megatrends Inc.",
+      "bios_version": "X571GT.308",
+      "bios_date": "12/17/2020"
+    },
+    "cpu": {
+      "model": "Intel(R) Core(TM) i5-8300H CPU @ 2.30GHz",
+      "cores": 4,
+      "threads": 8,
+      "max_speed": "4.00 GHz",
+      "temperature_c": 81
+    },
+    "memory": {
+      "total_usable": "7.6 GB",
+      "total_installed": "8 GB",
+      "slots": [
+        {
+          "slot": "ChannelA-DIMM0",
+          "size": "4 GB",
+          "type": "DDR4",
+          "speed": "2667 MT/s",
+          "manufacturer": "Not available (not reported by the hardware)",
+          "part_number": "Not available (not reported by the hardware)",
+          "serial": "Not available (not reported by the hardware)"
+        },
+        {
+          "slot": "ChannelA-DIMM1",
+          "size": "Empty"
+        },
+        {
+          "slot": "ChannelB-DIMM0",
+          "size": "4 GB",
+          "type": "DDR4",
+          "speed": "2667 MT/s",
+          "manufacturer": "SK Hynix",
+          "part_number": "HMA851S6JJR6N-VK",
+          "serial": "218128B5"
+        },
+        {
+          "slot": "ChannelB-DIMM1",
+          "size": "Empty"
+        }
+      ]
+    },
+    "storage": [
+      {
+        "device": "/dev/nvme0n1",
+        "model": "INTEL SSDPEKNW512G8",
+        "serial": "BTNH01331HXJ512A",
+        "size": "476.9 GB",
+        "type": "NVMe SSD",
+        "health": "OK",
+        "power_on_hours": 11681,
+        "wear_percent_used": 15,
+        "media_errors": 0
+      }
+    ],
+    "battery": {
+      "present": true,
+      "manufacturer": "ASUS",
+      "model": "A32-K55",
+      "technology": "Li-ion",
+      "status": "Charging",
+      "design_capacity": "3646 mAh",
+      "full_charge_capacity": "2960 mAh",
+      "health_percent": 81.2,
+      "cycle_count": "0 (many batteries report 0 when they don't count cycles)",
+      "charge_percent": 99,
+      "plugged_in": true
+    },
+    "graphics": {
+      "gpus": [
+        "Intel Corporation CoffeeLake-H GT2 [UHD Graphics 630]",
+        "NVIDIA Corporation TU117M [GeForce GTX 1650 Mobile / Max-Q] (rev a1)"
+      ],
+      "displays": [
+        {
+          "connector": "eDP-1",
+          "built_in": true,
+          "resolution": "1920x1080"
+        }
+      ]
+    },
+    "network": [
+      {
+        "interface": "enp3s0",
+        "name": "Realtek Semiconductor Co., Ltd. RTL8111/8168/8211/8411 PCI Express Gigabit Ethernet Controller (rev 15)",
+        "type": "Ethernet",
+        "mac": "24:4b:fe:88:26:e1",
+        "status": "down"
+      },
+      {
+        "interface": "wlo1",
+        "name": "Intel Corporation Cannon Lake PCH CNVi WiFi (rev 10)",
+        "type": "Wi-Fi",
+        "mac": "a8:7e:ea:ad:9b:2a",
+        "status": "up"
+      }
+    ]
+  },
+  "tests": {
+    "keyboard": {
+      "tested": true,
+      "total_keys": 78,
+      "pressed": 78,
+      "missed": [],
+      "not_on_this_laptop": [
+        "Home",
+        "End",
+        "PgUp",
+        "PgDn",
+        "Left Win",
+        "Menu"
+      ],
+      "other_keys": [],
+      "has_numpad": false
+    },
+    "touchpad": {
+      "tested": true,
+      "coverage_percent": 100,
+      "left_click": true,
+      "right_click": true,
+      "scroll_up": true,
+      "scroll_down": true
+    },
+    "speaker": {
+      "left": "Pass",
+      "right": "Pass"
+    }
+  },
+  "notes": "TEST",
+  "known_limits": [
+    "Software finds symptoms, not chip-level motherboard faults. A technician is still needed for repairs.",
+    "The Fn key is handled inside the laptop and never reaches software. It is tested through Fn combos, which appear under 'Other keys'.",
+    "Windows reserves some keys (Win key, Alt+Tab, Ctrl+Alt+Del, sometimes PrintScreen) from the browser.",
+    "Speaker results are the technician's judgement after listening.",
+    "Touchpad coverage shows the cursor reached every area. Tap-to-click and button clicks look the same to software.",
+    "In a virtual machine, virtual hardware is shown instead of the real laptop's."
+  ],
+  "scan_info": {
+    "scan_time": "2026-12-05 14:15:14",
+    "os": "Linux 7.0.0-44-generic",
+    "os_details": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "running_as_admin": true
+  }
+}
